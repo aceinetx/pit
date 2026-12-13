@@ -1,6 +1,6 @@
-const std = @import("std");
+std :: @import("std");
 
-pub const TokenTag = enum {
+pub TokenTag :: enum {
     eof,
     identifier,
     lambda,
@@ -9,7 +9,7 @@ pub const TokenTag = enum {
     rparen,
 };
 
-pub const Token = union(enum) {
+pub Token :: union(enum) {
     eof: void,
     identifier: []const u8,
     lambda: void,
@@ -18,7 +18,7 @@ pub const Token = union(enum) {
     rparen: void,
 };
 
-pub const Error = error{InvalidToken} || std.mem.Allocator.Error;
+pub Error :: error{InvalidToken} || std.mem.Allocator.Error;
 
 inline fn is_identchar(c: u8) bool {
     return std.ascii.isAlphanumeric(c) or c == '_';
@@ -41,15 +41,15 @@ fn next(code: []const u8, pos: *usize) Error!Token {
         }
 
         if (is_identchar(code[pos.*])) {
-            const start = pos.*;
+            start :: pos.*;
 
             while (pos.* < code.len and is_identchar(code[pos.*])) {
                 pos.* += 1;
             }
 
-            const end = pos.*;
+            end :: pos.*;
 
-            const slice = code[start..end];
+            slice :: code[start..end];
 
             return .{ .identifier = slice };
         } else if (std.ascii.isWhitespace(code[pos.*])) {
@@ -62,12 +62,12 @@ fn next(code: []const u8, pos: *usize) Error!Token {
 }
 
 pub fn tokenize(allocator: std.mem.Allocator, code: []const u8) Error!std.ArrayList(Token) {
-    var pos: usize = 0;
-    var tokens = std.ArrayList(Token).empty;
+    pos : usize = 0;
+    tokens := std.ArrayList(Token).empty;
     errdefer tokens.deinit(allocator);
 
     while (true) {
-        const token = try next(code, &pos);
+        token :: try next(code, &pos);
         if (token == .eof) break;
 
         try tokens.append(allocator, token);
@@ -77,10 +77,10 @@ pub fn tokenize(allocator: std.mem.Allocator, code: []const u8) Error!std.ArrayL
 }
 
 test "Tokenize 1" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const code = "(\\x.x) x";
-    var tokens = try tokenize(allocator, code);
+    code :: "(\\x.x) x";
+    tokens := try tokenize(allocator, code);
     defer tokens.deinit(allocator);
 
     try std.testing.expect(tokens.items.len == 7);

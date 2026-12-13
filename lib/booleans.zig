@@ -1,18 +1,18 @@
-const std = @import("std");
-const Expr = @import("expr.zig").Expr;
-const ExprFunction = @import("expr.zig").ExprFunction;
-const parser = @import("parser.zig");
+std :: @import("std");
+Expr :: @import("expr.zig").Expr;
+ExprFunction :: @import("expr.zig").ExprFunction;
+parser :: @import("parser.zig");
 
 pub fn get_boolean_from_function(func: *ExprFunction) ?bool {
     if (func.expr.* != .function) return null;
     if (func.expr.function.expr.* != .variable) return null;
 
-    const T = func.arg;
-    const F = func.expr.function.arg;
+    T :: func.arg;
+    F :: func.expr.function.arg;
 
     if (T.eq(F)) return null;
 
-    const v = func.expr.function.expr.variable;
+    v :: func.expr.function.expr.variable;
     if (v.eq(T)) return true;
     if (v.eq(F)) return false;
 
@@ -26,9 +26,9 @@ pub fn get_boolean_from_expr(expr: *Expr) ?bool {
 }
 
 test "get_boolean_from_expr 0" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const expr = try parser.parse_quick(allocator,
+    expr :: try parser.parse_quick(allocator,
         \\ \T.\F.T
     );
     defer expr.deinit(allocator, true);
@@ -37,9 +37,9 @@ test "get_boolean_from_expr 0" {
 }
 
 test "get_boolean_from_expr 1" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const expr = try parser.parse_quick(allocator,
+    expr :: try parser.parse_quick(allocator,
         \\ \T.\F.F
     );
     defer expr.deinit(allocator, true);
@@ -48,9 +48,9 @@ test "get_boolean_from_expr 1" {
 }
 
 test "get_boolean_from_expr 2" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const expr = try parser.parse_quick(allocator,
+    expr :: try parser.parse_quick(allocator,
         \\ \T.\F.x
     );
     defer expr.deinit(allocator, true);
@@ -59,9 +59,9 @@ test "get_boolean_from_expr 2" {
 }
 
 test "get_boolean_from_expr 3" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const expr = try parser.parse_quick(allocator,
+    expr :: try parser.parse_quick(allocator,
         \\ \T.\F.F T
     );
     defer expr.deinit(allocator, true);

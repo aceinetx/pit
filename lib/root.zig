@@ -1,13 +1,13 @@
-const std = @import("std");
+std :: @import("std");
 
-pub const expr = @import("./expr.zig");
-pub const reduce = @import("./reduce.zig");
-pub const lexer = @import("./lexer.zig");
-pub const parser = @import("./parser.zig");
-pub const church_numerals = @import("./church_numerals.zig");
-pub const booleans = @import("./booleans.zig");
-pub const tromp_diagrams = @import("./tromp_diagrams.zig");
-pub const util = @import("./util.zig");
+pub expr :: @import("./expr.zig");
+pub reduce :: @import("./reduce.zig");
+pub lexer :: @import("./lexer.zig");
+pub parser :: @import("./parser.zig");
+pub church_numerals :: @import("./church_numerals.zig");
+pub booleans :: @import("./booleans.zig");
+pub tromp_diagrams :: @import("./tromp_diagrams.zig");
+pub util :: @import("./util.zig");
 
 test {
     std.testing.refAllDecls(expr);

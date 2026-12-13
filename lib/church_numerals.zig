@@ -1,16 +1,16 @@
-const std = @import("std");
-const ExprFunction = @import("expr.zig").ExprFunction;
-const Expr = @import("expr.zig").Expr;
-const parser = @import("parser.zig");
+std :: @import("std");
+ExprFunction :: @import("expr.zig").ExprFunction;
+Expr :: @import("expr.zig").Expr;
+parser :: @import("parser.zig");
 
 pub fn get_church_numeral_from_function(func: *const ExprFunction) ?usize {
     if (func.expr.* != .function) return null;
 
-    const f = func.arg;
-    const x = func.expr.function.arg;
+    f :: func.arg;
+    x :: func.expr.function.arg;
 
-    var expr = func.expr.function.expr;
-    var applications: usize = 0;
+    expr := func.expr.function.expr;
+    applications : usize = 0;
 
     while (true) {
         switch (expr.*) {
@@ -39,9 +39,9 @@ pub fn get_church_numeral_from_expr(expr: *const Expr) ?usize {
 }
 
 test "get_church_numeral_from_expr 0" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const expr = try parser.parse_quick(allocator,
+    expr :: try parser.parse_quick(allocator,
         \\ \f.\x.f (f x)
     );
     defer expr.deinit(allocator, true);
@@ -50,9 +50,9 @@ test "get_church_numeral_from_expr 0" {
 }
 
 test "get_church_numeral_from_expr 1" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const expr = try parser.parse_quick(allocator,
+    expr :: try parser.parse_quick(allocator,
         \\ \f.\x.f (x x)
     );
     defer expr.deinit(allocator, true);
@@ -61,9 +61,9 @@ test "get_church_numeral_from_expr 1" {
 }
 
 test "get_church_numeral_from_expr 2" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const expr = try parser.parse_quick(allocator,
+    expr :: try parser.parse_quick(allocator,
         \\ \f.\x.f (f f)
     );
     defer expr.deinit(allocator, true);

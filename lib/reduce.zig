@@ -1,6 +1,6 @@
-const std = @import("std");
-const expr = @import("expr.zig");
-const parser = @import("parser.zig");
+std :: @import("std");
+expr :: @import("expr.zig");
+parser :: @import("parser.zig");
 
 fn expr_variable_available(ex: *expr.Expr, name: expr.ExprVariable) bool {
     switch (ex.*) {
@@ -23,7 +23,7 @@ fn replace(allocator: std.mem.Allocator, arg: expr.ExprVariable, body: *expr.Exp
     switch (body.*) {
         .variable => |*variable| {
             if (variable.eq(arg)) {
-                const clone = try with.dupe(allocator);
+                clone :: try with.dupe(allocator);
                 body.* = clone.*;
 
                 allocator.destroy(clone);
@@ -41,13 +41,13 @@ fn replace(allocator: std.mem.Allocator, arg: expr.ExprVariable, body: *expr.Exp
                 return;
             }
 
-            const unambigous_name = try allocator.alloc(u8, function.arg.name.len + 1);
+            unambigous_name :: try allocator.alloc(u8, function.arg.name.len + 1);
             defer allocator.free(unambigous_name);
 
             @memcpy(unambigous_name[0..function.arg.name.len], function.arg.name);
             unambigous_name[function.arg.name.len] = '\'';
 
-            var variable: expr.Expr = .{
+            variable : expr.Expr = .{
                 .variable = .{
                     .name = unambigous_name,
                     .static = false,
@@ -70,7 +70,7 @@ pub fn beta_reduce(allocator: std.mem.Allocator, ex: *expr.Expr) !bool {
         .variable => {},
         .application => |*app| {
             if (app.lhs.* == .function) {
-                const new = try app.lhs.function.expr.dupe(allocator);
+                new :: try app.lhs.function.expr.dupe(allocator);
                 errdefer new.deinit(allocator, true);
 
                 try replace(allocator, app.lhs.function.arg, new, app.rhs);
@@ -95,7 +95,7 @@ pub fn beta_reduce(allocator: std.mem.Allocator, ex: *expr.Expr) !bool {
     return false;
 }
 
-const BetaReduceAllTheWayOptions = struct {
+BetaReduceAllTheWayOptions :: struct {
     debug: bool = false,
     limit: usize = std.math.maxInt(usize),
 };
@@ -110,7 +110,7 @@ pub fn beta_reduce_all_the_way(
         ex.display_dump(allocator);
     }
 
-    var reduces: usize = 0;
+    reduces : usize = 0;
 
     while (reduces <= opt.limit) {
         if (!try beta_reduce(allocator, ex)) break;
@@ -125,9 +125,9 @@ pub fn beta_reduce_all_the_way(
 }
 
 test "Reduce 1" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.x) y
     );
     defer root.deinit(allocator, true);
@@ -138,9 +138,9 @@ test "Reduce 1" {
 }
 
 test "Reduce 2" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\y.x) z w
     );
     defer root.deinit(allocator, true);
@@ -151,9 +151,9 @@ test "Reduce 2" {
 }
 
 test "Reduce 3" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.x x) a
     );
     defer root.deinit(allocator, true);
@@ -165,9 +165,9 @@ test "Reduce 3" {
 }
 
 test "Reduce 4" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\y.x) a
     );
     defer root.deinit(allocator, true);
@@ -179,9 +179,9 @@ test "Reduce 4" {
 }
 
 test "Reduce 5" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.x) ((\z.z) a)
     );
     defer root.deinit(allocator, true);
@@ -192,9 +192,9 @@ test "Reduce 5" {
 }
 
 test "Reduce 6 (Name collisions)" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\y.x) y
     );
     // (\x.\y.x) y
@@ -210,9 +210,9 @@ test "Reduce 7 (Name collisions)" {
     // (\x.\y.x y) y
     // \y'.y y'
 
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\y.x y) y
     );
     defer root.deinit(allocator, true);
@@ -228,9 +228,9 @@ test "Reduce 8 (Name collisions)" {
     // (\x.\y.y x) y
     // \y'.y' y
 
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\y.y x) y
     );
     defer root.deinit(allocator, true);
@@ -246,9 +246,9 @@ test "Reduce 9" {
     // (\x.\x.x) a
     // \x.x
 
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\x.x) a
     );
     defer root.deinit(allocator, true);
@@ -263,9 +263,9 @@ test "Reduce 10" {
     // (\x.\y.x) (\y.y)
     // \y.(\y.y)
 
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\y.x) (\y.y)
     );
     defer root.deinit(allocator, true);
@@ -280,9 +280,9 @@ test "Reduce 10" {
 test "Reduce 11" {
     // ((\x.\y.x) a) b
 
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\((\x.\y.x) a) b
     );
     defer root.deinit(allocator, true);
@@ -295,9 +295,9 @@ test "Reduce 11" {
 test "Reduce 12" {
     // (\f.f a) (\x.x)
 
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\f.f a) (\x.x)
     );
     defer root.deinit(allocator, true);
@@ -310,9 +310,9 @@ test "Reduce 12" {
 test "Reduce 13" {
     // (\x.\y.x y) (\z.z) b
 
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\y.x y) (\z.z) b
     );
     defer root.deinit(allocator, true);
@@ -327,9 +327,9 @@ test "Reduce 14 (pair)" {
     // (\y.z) w
     // z
 
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\(\x.\y.x) z w
     );
     defer root.deinit(allocator, true);
@@ -340,9 +340,9 @@ test "Reduce 14 (pair)" {
 }
 
 test "Reduce 15 (church numerals 0 + 1)" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\ (\n.\f.\x.f (n f x)) (\f.\x.x)
     );
     defer root.deinit(allocator, true);
@@ -357,9 +357,9 @@ test "Reduce 15 (church numerals 0 + 1)" {
 }
 
 test "Reduce 16 (church numerals 2 - 1)" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\ (\lhs.\rhs.rhs (\n.\f.\x.n (\g.\h.h (g f)) (\u.x) (\u.u)) lhs) ((\n.\f.\x.f (n f x)) ((\n.\f.\x.f (n f x)) (\f.\x.x))) ((\n.\f.\x.f (n f x)) (\f.\x.x))
     );
     defer root.deinit(allocator, true);
@@ -375,14 +375,14 @@ test "Reduce 16 (church numerals 2 - 1)" {
 }
 
 test "Reduce 17 (Y combinator countdown)" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
     // Y = \f.(\x.f (x x)) (\x.f (x x));
     // pred = \n.\f.\x.n (\g.\h.h (g f)) (\u.x) (\u.u);
     // iszero = \n.n (\_.false) true;
     // countdown = Y \rec.\n.(iszero n) (OK) (rec (pred n));
 
-    var root = try parser.parse_quick(allocator,
+    root := try parser.parse_quick(allocator,
         \\ (\f.(\x.f (x x)) (\x.f (x x))) (\r.\n.(\n.n (\_.\T.\F.F) (\T.\F.T)) n OK (r ((\n.\f.\x.n (\g.\h.h (g f)) (\u.x) (\u.u)) n))) ((\n.\f.\x.f (n f x)) ((\n.\f.\x.f (n f x)) (\f.\x.f x)))
     );
     defer root.deinit(allocator, true);

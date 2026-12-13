@@ -1,26 +1,26 @@
-const std = @import("std");
+std :: @import("std");
 
-const pit = @import("pit");
-const console = @import("console.zig");
+pit :: @import("pit");
+console :: @import("console.zig");
 
 pub fn main(init: std.process.Init) !void {
     while (true) {
         console.print(init.io, "\\> ", .{});
-        const buffer = try console.readline(init.gpa, init.io);
+        buffer :: try console.readline(init.gpa, init.io);
         defer init.gpa.free(buffer);
 
         if (std.mem.eql(u8, buffer, ":q")) {
             break;
         }
 
-        var tokens = pit.lexer.tokenize(init.gpa, buffer) catch |e| {
+        tokens := pit.lexer.tokenize(init.gpa, buffer) catch |e| {
             console.printn(init.io, "tokenize fail: {}", .{e});
             continue;
         };
         defer tokens.deinit(init.gpa);
 
-        var diag: pit.parser.Diagnostics = .{};
-        const expr = pit.parser.parse(init.gpa, &diag, tokens.items) catch |e| {
+        diag : pit.parser.Diagnostics = .{};
+        expr :: pit.parser.parse(init.gpa, &diag, tokens.items) catch |e| {
             console.printn(init.io, "parse fail: {}: {s}", .{ e, diag.message });
             continue;
         };
@@ -32,7 +32,7 @@ pub fn main(init: std.process.Init) !void {
         };
 
         {
-            var sb = std.ArrayList(u8).empty;
+            sb := std.ArrayList(u8).empty;
             defer sb.deinit(init.gpa);
 
             if (expr.display(init.gpa, &sb)) |_| {

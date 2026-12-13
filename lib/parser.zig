@@ -1,21 +1,21 @@
-const std = @import("std");
-const Expr = @import("expr.zig").Expr;
-const lexer = @import("./lexer.zig");
+std :: @import("std");
+Expr :: @import("expr.zig").Expr;
+lexer :: @import("./lexer.zig");
 
-pub const Error = error{
+pub Error :: error{
     ExpectedRparen,
     ExpectedIdentifier,
     ExpectedDot,
     UnexpectedToken,
 } || std.mem.Allocator.Error || std.mem.PrintError;
 
-pub const Diagnostics = struct {
+pub Diagnostics :: struct {
     _message_buffer: [256]u8 = @splat(0),
     message: []u8 = &.{},
 };
 
-const Parser = struct {
-    const Self = @This();
+Parser :: struct {
+    Self :: @This();
 
     allocator: std.mem.Allocator,
     tokens: []const lexer.Token,
@@ -34,16 +34,16 @@ const Parser = struct {
     }
 
     fn next(self: *@This()) lexer.Token {
-        const tok = self.peek();
+        tok :: self.peek();
         if (self.pos < self.tokens.len) self.pos += 1;
         return tok;
     }
 
     fn parse_primary(self: *@This(), diag: *Diagnostics) Error!*Expr {
-        const tok = self.next();
+        tok :: self.next();
         switch (tok) {
             .lparen => {
-                const body = try self.parse_expr(diag);
+                body :: try self.parse_expr(diag);
                 errdefer body.deinit(self.allocator, true);
 
                 if (self.next() != .rparen) return Error.ExpectedRparen;
@@ -51,15 +51,15 @@ const Parser = struct {
                 return body;
             },
             .lambda => {
-                const arg = self.next();
+                arg :: self.next();
                 if (arg != .identifier) return Error.ExpectedIdentifier;
 
                 if (self.next() != .dot) return Error.ExpectedDot;
 
-                const body = try self.parse(diag);
+                body :: try self.parse(diag);
                 errdefer body.deinit(self.allocator, true);
 
-                const expr = try self.allocator.create(Expr);
+                expr :: try self.allocator.create(Expr);
                 expr.* = .{
                     .function = .{
                         .arg = .{
@@ -72,7 +72,7 @@ const Parser = struct {
                 return expr;
             },
             .identifier => |identifier| {
-                const expr = try self.allocator.create(Expr);
+                expr :: try self.allocator.create(Expr);
                 expr.* = .{
                     .variable = .{
                         .name = identifier,
@@ -89,17 +89,17 @@ const Parser = struct {
     }
 
     fn parse_expr(self: *@This(), diag: *Diagnostics) Error!*Expr {
-        var expr = try parse_primary(self, diag);
+        expr := try parse_primary(self, diag);
         errdefer expr.deinit(self.allocator, true);
 
         while (true) {
-            const token = self.peek();
+            token :: self.peek();
             if (token == .rparen or token == .eof) break;
 
-            const rhs = try parse_primary(self, diag);
+            rhs :: try parse_primary(self, diag);
             errdefer rhs.deinit(self.allocator, true);
 
-            const app = try self.allocator.create(Expr);
+            app :: try self.allocator.create(Expr);
             app.* = .{
                 .application = .{
                     .lhs = expr,
@@ -113,22 +113,22 @@ const Parser = struct {
         return expr;
     }
 
-    pub const parse = parse_expr;
+    pub parse :: parse_expr;
 };
 
 pub fn parse(allocator: std.mem.Allocator, diag: *Diagnostics, tokens: []const lexer.Token) Error!*Expr {
-    var parser = Parser.init(allocator, tokens);
-    const root = try parser.parse(diag);
+    parser := Parser.init(allocator, tokens);
+    root :: try parser.parse(diag);
 
     return root;
 }
 
 pub fn parse_quick(allocator: std.mem.Allocator, code: []const u8) !*Expr {
-    var tokens = try lexer.tokenize(allocator, code);
+    tokens := try lexer.tokenize(allocator, code);
     defer tokens.deinit(allocator);
 
-    var diag: Diagnostics = .{};
-    const root = parse(allocator, &diag, tokens.items) catch |e| {
+    diag : Diagnostics = .{};
+    root :: parse(allocator, &diag, tokens.items) catch |e| {
         std.debug.print("parse fail: {s}", .{diag.message});
         return e;
     };
@@ -137,9 +137,9 @@ pub fn parse_quick(allocator: std.mem.Allocator, code: []const u8) !*Expr {
 }
 
 test "Parse 1" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const root = try parse_quick(allocator, "(\\x.x) y");
+    root :: try parse_quick(allocator, "(\\x.x) y");
     defer root.deinit(allocator, true);
 
     try std.testing.expectEqualStrings(root.application.lhs.function.arg.name, "x");
@@ -148,9 +148,9 @@ test "Parse 1" {
 }
 
 test "Parse 2" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const root = try parse_quick(allocator, "(\\x.x) y x");
+    root :: try parse_quick(allocator, "(\\x.x) y x");
     defer root.deinit(allocator, true);
 
     try std.testing.expectEqualStrings("x", root.application.lhs.application.lhs.function.arg.name);
@@ -160,9 +160,9 @@ test "Parse 2" {
 }
 
 test "Parse 3" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const root = try parse_quick(allocator, "(\\x.\\y.x) z");
+    root :: try parse_quick(allocator, "(\\x.\\y.x) z");
     defer root.deinit(allocator, true);
 
     try std.testing.expectEqualStrings("x", root.application.lhs.function.arg.name);

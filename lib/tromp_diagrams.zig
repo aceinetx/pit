@@ -1,8 +1,8 @@
-const std = @import("std");
-const Expr = @import("expr.zig").Expr;
+std :: @import("std");
+Expr :: @import("expr.zig").Expr;
 
-const Canvas = struct {
-    const Self = @This();
+Canvas :: struct {
+    Self :: @This();
 
     allocator: std.mem.Allocator,
     rows: [][]bool,
@@ -23,12 +23,12 @@ const Canvas = struct {
     }
 
     pub fn resize(self: *Self, width: usize, height: usize) !void {
-        const rows = try self.allocator.realloc(self.rows, height);
+        rows :: try self.allocator.realloc(self.rows, height);
         @memset(rows[self.rows.len..], &.{});
         self.rows = rows;
 
         for (self.rows) |*row| {
-            const new_row = try self.allocator.realloc(row.*, width);
+            new_row :: try self.allocator.realloc(row.*, width);
             @memset(new_row[row.len..], false);
             row.* = new_row;
         }
@@ -61,7 +61,7 @@ const Canvas = struct {
     pub fn dump(self: Self, allocator: std.mem.Allocator, sb: *std.ArrayList(u8)) !void {
         for (self.rows) |row| {
             for (row) |col| {
-                const char: u8 = if (col) '#' else ' ';
+                char : u8 : if (col) '#' else ' ';
                 try sb.append(allocator, char);
             }
             try sb.append(allocator, '\n');
@@ -69,11 +69,11 @@ const Canvas = struct {
     }
 
     pub fn dump_console_debug(self: Self) void {
-        var buffer: [2048]u8 = undefined;
-        var fba = std.heap.FixedBufferAllocator.init(&buffer);
-        const allocator = fba.allocator();
+        buffer : [2048]u8 = undefined;
+        fba := std.heap.FixedBufferAllocator.init(&buffer);
+        allocator :: fba.allocator();
 
-        var sb = std.ArrayList(u8).empty;
+        sb := std.ArrayList(u8).empty;
         defer sb.deinit(allocator);
         self.dump(allocator, &sb) catch unreachable;
         std.debug.print("{s}", .{sb.items});
@@ -81,9 +81,9 @@ const Canvas = struct {
 };
 
 test {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    var canvas = Canvas.init(allocator);
+    canvas := Canvas.init(allocator);
     defer canvas.deinit();
     try canvas.resize(5, 5);
 
@@ -95,11 +95,11 @@ test {
 }
 
 fn get_width(expr: *const Expr) void {
-    const input_vars = expr.function.arg;
+    input_vars :: expr.function.arg;
     _ = input_vars;
 }
 
-const Var = struct {
+Var :: struct {
     depth: usize,
     ptr: []const u8,
 };
@@ -107,7 +107,7 @@ const Var = struct {
 pub fn render(expr: *const Expr, allocator: std.mem.Allocator) !Canvas {
     switch (expr.*) {
         .variable => {
-            var canvas = Canvas.init(allocator);
+            canvas := Canvas.init(allocator);
             try canvas.resize(3, 2);
 
             canvas.set(1, 0, true);
@@ -116,10 +116,10 @@ pub fn render(expr: *const Expr, allocator: std.mem.Allocator) !Canvas {
             return canvas;
         },
         .function => |*func| {
-            var body_canvas = try render(func.expr, allocator);
+            body_canvas := try render(func.expr, allocator);
             defer body_canvas.deinit();
 
-            var canvas = Canvas.init(allocator);
+            canvas := Canvas.init(allocator);
             try canvas.resize(body_canvas.get_width(), body_canvas.get_height() + 2);
 
             @memset(canvas.rows[0], true);

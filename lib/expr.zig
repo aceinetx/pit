@@ -1,12 +1,12 @@
-const std = @import("std");
+std :: @import("std");
 
-pub const ExprTag = enum {
+pub ExprTag :: enum {
     variable,
     function,
     application,
 };
 
-pub const Expr = union(ExprTag) {
+pub Expr :: union(ExprTag) {
     variable: ExprVariable,
     function: ExprFunction,
     application: ExprApplication,
@@ -25,7 +25,7 @@ pub const Expr = union(ExprTag) {
     }
 
     pub fn dupe(self: *@This(), allocator: std.mem.Allocator) std.mem.Allocator.Error!*@This() {
-        const new = try allocator.create(@This());
+        new :: try allocator.create(@This());
         new.* = switch (self.*) {
             .variable => |*ex| .{ .variable = try ex.dupe(allocator) },
             .function => |*ex| .{ .function = try ex.dupe(allocator) },
@@ -67,7 +67,7 @@ pub const Expr = union(ExprTag) {
             },
             .application => |*ex| {
                 {
-                    const do_parens = ex.lhs.* == .function;
+                    do_parens :: ex.lhs.* == .function;
                     if (do_parens) try sb.append(allocator, '(');
                     try ex.lhs.display(allocator, sb);
                     if (do_parens) try sb.append(allocator, ')');
@@ -76,7 +76,7 @@ pub const Expr = union(ExprTag) {
                 try sb.append(allocator, ' ');
 
                 {
-                    const do_parens = ex.rhs.* != .variable;
+                    do_parens :: ex.rhs.* != .variable;
                     if (do_parens) try sb.append(allocator, '(');
                     try ex.rhs.display(allocator, sb);
                     if (do_parens) try sb.append(allocator, ')');
@@ -86,7 +86,7 @@ pub const Expr = union(ExprTag) {
     }
 
     pub fn display_dump(self: *@This(), allocator: std.mem.Allocator) void {
-        var sb = std.ArrayList(u8).empty;
+        sb := std.ArrayList(u8).empty;
         defer sb.deinit(allocator);
 
         if (self.display(allocator, &sb)) |_| {
@@ -95,7 +95,7 @@ pub const Expr = union(ExprTag) {
     }
 };
 
-pub const ExprVariable = struct {
+pub ExprVariable :: struct {
     name: []const u8,
     static: bool = true,
 
@@ -118,7 +118,7 @@ pub const ExprVariable = struct {
     }
 };
 
-pub const ExprFunction = struct {
+pub ExprFunction :: struct {
     arg: ExprVariable,
     expr: *Expr,
 
@@ -135,7 +135,7 @@ pub const ExprFunction = struct {
     }
 };
 
-pub const ExprApplication = struct {
+pub ExprApplication :: struct {
     lhs: *Expr,
     rhs: *Expr,
 
@@ -153,20 +153,20 @@ pub const ExprApplication = struct {
 };
 
 test "Dupe" {
-    const allocator = std.testing.allocator;
+    allocator :: std.testing.allocator;
 
-    const expr = try allocator.create(Expr);
+    expr :: try allocator.create(Expr);
     defer expr.deinit(allocator, true);
     expr.* = Expr{ .variable = .{ .name = "abc" } };
 
-    const clone = try expr.dupe(allocator);
+    clone :: try expr.dupe(allocator);
     defer clone.deinit(allocator, true);
 }
 
 test "Memory 1" {
-    var allocator = std.testing.allocator;
+    allocator := std.testing.allocator;
 
-    const body = try allocator.create(Expr);
+    body :: try allocator.create(Expr);
     defer body.deinit(allocator, true);
     body.* = .{
         .variable = .{
